@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Holiday in the Sky · Wheels Up</title>
+<meta name="description" content="Wheels Up holiday greeting: explore the celebration in 3D and AR on iPhone, iPad and Android.">
+<meta name="theme-color" content="#0B1A30">
+<script type="module" src="vendor/model-viewer.min.js"></script>
+<style>
+  :root { --navy:#0B1A30; --navy2:#13284A; --gold:#E8C98A; --gold2:#D4AF37; --ink:#FFFFFF; --muted:#B9C3D6; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--navy); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; -webkit-text-size-adjust:100%; }
+  a { color:var(--gold); }
+  .wrap { max-width:1100px; margin:0 auto; padding:0 20px; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:18px 0; gap:12px; flex-wrap:wrap; }
+  .brand { letter-spacing:.32em; font-weight:700; font-size:14px; }
+  .brand small { display:block; letter-spacing:.2em; color:var(--gold); font-size:10px; margin-top:4px; }
+  nav a { font-size:13px; font-weight:600; text-decoration:none; margin-left:16px; }
+  .kicker { color:var(--gold); text-transform:uppercase; letter-spacing:.24em; font-size:12px; font-weight:700; margin:0 0 10px; }
+  h1,h2 { font-family:Georgia,"Times New Roman",serif; font-weight:400; margin:0 0 14px; }
+  h1 { font-size:clamp(36px,7vw,64px); line-height:1.05; }
+  h1 em, h2 em { color:var(--gold); }
+  h2 { font-size:clamp(28px,5vw,42px); }
+  p { color:var(--muted); line-height:1.6; font-size:16px; }
+  .hero { padding:28px 0 18px; }
+  .btn { display:inline-flex; align-items:center; gap:10px; background:var(--gold); color:var(--navy); border:0; border-radius:999px; padding:14px 22px; font-weight:700; font-size:16px; text-decoration:none; cursor:pointer; }
+  .btn.ghost { background:transparent; color:var(--gold); border:2px solid var(--gold); }
+  .scene { position:relative; background:radial-gradient(ellipse at 50% 30%, #1d3a66 0%, var(--navy) 70%); border-radius:20px; overflow:hidden; border:1px solid rgba(232,201,138,.25); }
+  model-viewer { width:100%; height:min(70vh,560px); background:transparent; --poster-color:transparent; --progress-bar-color:var(--gold); }
+  .scene-bar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; padding:16px; background:rgba(11,26,48,.85); }
+  .scene-bar .hint { font-size:13px; color:var(--muted); margin:0; }
+  .ar-btn { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); }
+  #ios-ar { display:none; }
+  .note { font-size:13px; color:var(--muted); }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; margin:48px 0; }
+  .card { background:var(--navy2); border-radius:18px; padding:24px; border:1px solid rgba(255,255,255,.08); }
+  .card img { width:100%; border-radius:12px; display:block; margin-bottom:16px; }
+  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin:18px 0 0; padding:0; list-style:none; }
+  .steps li { background:rgba(255,255,255,.04); border-radius:14px; padding:16px; font-size:14px; color:var(--muted); }
+  .steps b { color:var(--ink); display:block; margin-bottom:4px; }
+  footer { border-top:1px solid rgba(255,255,255,.1); margin-top:56px; padding:24px 0 40px; font-size:12px; color:var(--muted); }
+  .help { display:none; margin-top:12px; }
+  .help.show { display:block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">WHEELS UP<small>THE HOLIDAY EXPERIENCE</small></div>
+    <nav><a href="masks/">Holiday Face Studio</a><a href="https://www.wheelsup.com/" rel="noopener">Visit Wheels Up</a></nav>
+  </header>
+
+  <section class="hero">
+    <p class="kicker">Holiday in the Sky</p>
+    <h1>Spirits bright. Wheels <em>up.</em></h1>
+    <p>Explore the celebration in 3D, then place it on a table or the floor around you in AR.</p>
+  </section>
+
+  <section class="scene" id="scene">
+    <model-viewer id="mv"
+      src="assets/holiday-scene.glb"
+      ios-src="assets/holiday-scene.usdz"
+      alt="Holiday display with the Wheels Up jet and crew photo, a decorated tree, gifts and a Happy Holidays plaque"
+      ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor"
+      camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1500" rotation-per-second="12deg"
+      camera-orbit="0deg 72deg 2.6m" min-camera-orbit="auto auto 1.2m" max-camera-orbit="auto 88deg 5m"
+      shadow-intensity="1" shadow-softness="0.8" exposure="1.0" environment-image="neutral"
+      interaction-prompt="auto">
+      <button slot="ar-button" class="btn ar-btn" type="button">View in your space (AR)</button>
+    </model-viewer>
+    <div class="scene-bar">
+      <p class="hint">Drag to look around · pinch or scroll to zoom</p>
+      <!-- Direct AR Quick Look link for iPhone/iPad. Safari needs the <img> child for rel="ar" to work. -->
+      <a id="ios-ar" class="btn" rel="ar" href="assets/holiday-scene.usdz#allowsContentScaling=1"><img src="assets/jet-photo.jpg" alt="" width="1" height="1" style="width:1px;height:1px;opacity:0">Open in AR (iPhone &amp; iPad)</a>
+      <button class="btn ghost" id="help-btn" type="button">AR help</button>
+    </div>
+  </section>
+  <div class="help" id="help">
+    <ul class="steps">
+      <li><b>iPhone &amp; iPad</b>Tap “Open in AR” in Safari or Chrome. Move your device slowly so it finds the floor or a table, then the scene appears. Pinch to resize, drag to move.</li>
+      <li><b>Android</b>Tap “View in your space” in Chrome and allow the camera. Point at a flat surface to place the scene.</li>
+      <li><b>Opened from another app?</b>If AR does not start inside Instagram, LinkedIn, ChatGPT or another app, tap ··· and choose “Open in Safari” (or “Open in Chrome”).</li>
+    </ul>
+  </div>
+  <p class="note">AR needs iOS 12 or later on iPhone or iPad, or an ARCore-supported Android phone. The 3D view works on any device.</p>
+
+  <div class="cards">
+    <div class="card">
+      <p class="kicker">Holiday Face Studio</p>
+      <h2>Put your festive face <em>on.</em></h2>
+      <p>Be Santa, Rudolph or Frosty. Pick one of 5 frames and 5 holiday backgrounds, take a photo, then save or share it.</p>
+      <a class="btn" href="masks/">Open Holiday Face Studio</a>
+    </div>
+    <div class="card">
+      <img src="assets/jet-photo.jpg" alt="The Wheels Up crew with gifts in front of a jet on a snowy evening">
+      <p class="kicker">Good company</p>
+      <h2>Extraordinary <em>holidays.</em></h2>
+      <p>Thank you to our pilots, crew and travelers for another year in the air. Happy holidays from Wheels Up.</p>
+    </div>
+  </div>
+
+  <footer>
+    Creative holiday concept · Illustrative crew. The 3D holiday scene was created for this concept.
+    3D viewer: &lt;model-viewer&gt; (Apache 2.0). · <a href="https://www.wheelsup.com/" rel="noopener">wheelsup.com</a>
+  </footer>
+</div>
+<script>
+  // iPhone/iPad (including iPadOS that reports as Mac): show the direct Quick Look link as a dependable fallback.
+  (function () {
+    var ua = navigator.userAgent;
+    var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var a = document.createElement('a');
+    var quickLook = a.relList && a.relList.supports && a.relList.supports('ar');
+    if (isIOS || quickLook) document.getElementById('ios-ar').style.display = 'inline-flex';
+    document.getElementById('help-btn').addEventListener('click', function () {
+      document.getElementById('help').classList.toggle('show');
+    });
+  })();
+</script>
+</body>
+</html>
