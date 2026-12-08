@@ -17,8 +17,8 @@ export function setupXR({renderer,scene,camera,controls,world,isLoaded,resetView
  function browserHelp(){ $('browser-help').hidden=false; note('AR could not start here. On Android, open this page in Chrome, sign in, then tap Start AR. Camera access and an AR-capable device are required.'); }
  async function detect(){if(!navigator.xr){browserHelp();return;}for(const mode of ['immersive-ar','immersive-vr']){try{support[mode]=await navigator.xr.isSessionSupported(mode);}catch{support[mode]=false;}}if(!support['immersive-ar'])browserHelp();else note('AR available. Tap Start AR, allow access, then scan a well-lit floor or table.');}
  detect();navigator.xr?.addEventListener('devicechange',detect);
- function place(){if(!session||!arMode||placed)return;if(ring.visible){world.position.setFromMatrixPosition(ring.matrix);}else if(manual){const direction=new T.Vector3(0,0,-1).applyQuaternion(renderer.xr.getCamera().quaternion);direction.y=0;direction.normalize();world.position.copy(renderer.xr.getCamera().position).addScaledVector(direction,1.5);world.position.y-=.65;}else{return;}world.visible=true;placed=true;ring.visible=false;$('arhint').textContent=manual?'Placed approximately in front of you. This is manual placement, not a detected surface.':'Placed! Walk around to explore.';$('place-ar').disabled=true;}
- function cleanup(){hitSource?.cancel();hitSource=null;session=null;starting=false;arMode=false;manual=false;placed=false;world.visible=true;world.scale.setScalar(1);world.position.set(0,0,0);world.rotation.set(0,0,0);scene.background=new T.Color('#102b47');scene.fog=new T.FogExp2('#102b47',.013);renderer.setClearAlpha(1);ring.visible=false;$('arui').hidden=true;controls.enabled=true;$('ar').disabled=false;$('vr').disabled=false;resetView();}
+ function place(){if(!session||!arMode||placed)return;if(ring.visible){world.position.setFromMatrixPosition(ring.matrix);}else if(manual){const direction=new T.Vector3(0,0,-1).applyQuaternion(renderer.xr.getCamera().quaternion);direction.y=0;direction.normalize();world.position.copy(renderer.xr.getCamera().position).addScaledVector(direction,1.5);world.position.y-=.65;}else{return;}world.visible=true;placed=true;ring.visible=false;$('arhint').textContent=(manual?'Placed approximately in front of you.':'Placed!')+' Drag to move · pinch to resize · twist to rotate.';$('place-ar').disabled=true;$('arui').style.pointerEvents='auto';}
+ function cleanup(){hitSource?.cancel();hitSource=null;session=null;starting=false;arMode=false;manual=false;placed=false;world.visible=true;world.scale.setScalar(1);world.position.set(0,0,0);world.rotation.set(0,0,0);scene.background=new T.Color('#102b47');scene.fog=new T.FogExp2('#102b47',.013);renderer.setClearAlpha(1);ring.visible=false;$('arui').hidden=true;$('arui').style.pointerEvents='';controls.enabled=true;$('ar').disabled=false;$('vr').disabled=false;resetView();}
  async function start(mode){
   if(starting||session)return;
   if(!isLoaded()){note('The jet is still loading. Please try again in a moment.');return;}
@@ -41,8 +41,24 @@ export function setupXR({renderer,scene,camera,controls,world,isLoaded,resetView
  }
  $('ar').onclick=()=>start('immersive-ar');$('vr').onclick=()=>start('immersive-vr');$('exitxr').onclick=()=>session?.end();$('place-ar').onclick=place;
  $('manual-ar').onclick=()=>{manual=true;ring.visible=false;$('place-ar').disabled=false;$('arhint').textContent='Tap Place in front to position the scene approximately 1.5 meters ahead.';};
- $('replace').onclick=()=>{placed=false;world.visible=false;scanStart=performance.now();$('place-ar').disabled=!manual;$('arhint').textContent=manual?'Tap Place in front to place again.':'Scan a floor or table, then tap the gold ring.';};
+ $('replace').onclick=()=>{$('arui').style.pointerEvents='';placed=false;world.visible=false;scanStart=performance.now();$('place-ar').disabled=!manual;$('arhint').textContent=manual?'Tap Place in front to place again.':'Scan a floor or table, then tap the gold ring.';};
  $('ar-scale').oninput=e=>world.scale.setScalar(Number(e.target.value));
+ // Move and maneuver the placed scene, like AR Quick Look on iPhone: one finger drags it across the floor,
+ // two fingers pinch to resize and twist to rotate.
+ const touches=new Map();let pinch=null;
+ const isControl=e=>e.target.closest&&e.target.closest('button,input,label,select,a');
+ const ui=$('arui');
+ ui.addEventListener('touchstart',e=>{if(!placed||isControl(e))return;for(const t of e.changedTouches)touches.set(t.identifier,{x:t.clientX,y:t.clientY});if(touches.size===2){const [a,b]=[...touches.values()];pinch={d:Math.hypot(b.x-a.x,b.y-a.y),ang:Math.atan2(b.y-a.y,b.x-a.x),scale:world.scale.x,rot:world.rotation.y};}},{passive:true});
+ ui.addEventListener('touchmove',e=>{if(!placed||!touches.size||isControl(e))return;e.preventDefault();
+  if(touches.size===1&&e.touches.length===1){const t=e.touches[0],p=touches.get(t.identifier);if(!p)return;const dx=t.clientX-p.x,dy=t.clientY-p.y;p.x=t.clientX;p.y=t.clientY;
+   const cam=renderer.xr.getCamera();const right=new T.Vector3(1,0,0).applyQuaternion(cam.quaternion);right.y=0;right.normalize();const fwd=new T.Vector3(0,0,-1).applyQuaternion(cam.quaternion);fwd.y=0;fwd.normalize();
+   const k=Math.max(.3,cam.position.distanceTo(world.position))*.0022;world.position.addScaledVector(right,dx*k).addScaledVector(fwd,-dy*k);}
+  else if(e.touches.length>=2&&pinch){const a=e.touches[0],b=e.touches[1];const d=Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY),ang=Math.atan2(b.clientY-a.clientY,b.clientX-a.clientX);
+   const s=T.MathUtils.clamp(pinch.scale*d/pinch.d,.01,.2);world.scale.setScalar(s);$('ar-scale').value=s;world.rotation.y=pinch.rot-(ang-pinch.ang);}
+ },{passive:false});
+ const endTouch=e=>{for(const t of e.changedTouches)touches.delete(t.identifier);if(touches.size<2)pinch=null;if(touches.size===1){const t=[...e.touches][0];if(t)touches.set(t.identifier,{x:t.clientX,y:t.clientY});}};
+ ui.addEventListener('touchend',endTouch);ui.addEventListener('touchcancel',endTouch);
+
  $('arui').addEventListener('beforexrselect',e=>{if(e.target.closest('button,input,label'))e.preventDefault();});
  return {active:()=>!!session,frame(frame){if(!frame||!arMode||placed)return;if(hitSource&&!manual){const results=frame.getHitTestResults(hitSource),space=renderer.xr.getReferenceSpace(),pose=results[0]?.getPose(space);ring.visible=!!pose;$('place-ar').disabled=!pose;if(pose){ring.matrix.fromArray(pose.transform.matrix);$('arhint').textContent='Surface found. Tap the gold ring or Place in front.';}else if(performance.now()-scanStart>10000){$('arhint').textContent='No surface yet. Move slowly in good light, or select Manual placement.';}}}};
 }
