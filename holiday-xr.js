@@ -1,31 +1,13 @@
 import * as T from 'three';
 
 // iPhone and iPad have no WebXR AR. They use Apple AR Quick Look instead, which can
-// open the same celebration from assets/holiday-sky.usdz with rel="ar".
+// open the same celebration from assets/holiday-sky-v2.usdz with rel="ar".
 const isApple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const quickLook=(()=>{const a=document.createElement('a');return !!(a.relList&&a.relList.supports&&a.relList.supports('ar'));})();
 
-function setupQuickLook(){
- const $=id=>document.getElementById(id);
- const note=text=>{$('xrnote').textContent=text;};
- const arBtn=$('ar'),vrBtn=$('vr');
- vrBtn.hidden=true;
- // Safari only opens AR Quick Look from a real link that wraps an <img>.
- // holiday-sky.usdz is this same celebration (jet, crew, runway, trees, banner), exported ahead of time.
- const link=document.createElement('a');
- link.id='ios-ar';link.rel='ar';link.className='primary';link.href='./assets/holiday-sky.usdz';
- link.style.cssText='display:inline-flex;align-items:center;gap:8px';
- const img=document.createElement('img');img.src='./assets/jet-preview.png';img.alt='';img.width=1;img.height=1;img.style.cssText='width:1px;height:1px;opacity:0';
- const label=document.createElement('span');label.textContent='Start AR';
- link.append(img,label);
- arBtn.replaceWith(link);
- note(quickLook?'Tap Start AR, then move your device slowly over a well-lit floor or table. Pinch to resize, drag to move.'
-  :'For AR on iPhone or iPad, open this page in Safari. The 3D experience works here.');
- return {active:()=>false,frame(){}};
-}
-
 export function setupXR({renderer,scene,camera,controls,world,isLoaded,resetView}) {
- if(isApple||(quickLook&&!navigator.xr))return setupQuickLook();
+ // iPhone/iPad: browser-help.js has already put the AR Quick Look button in place.
+ if(isApple||(quickLook&&!navigator.xr))return {active:()=>false,frame(){}};
  const $=id=>document.getElementById(id);
  let session=null,hitSource=null,placed=false,arMode=false,starting=false,manual=false,scanStart=0;
  const ring=new T.Mesh(new T.RingGeometry(.09,.12,32).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xe4c186,side:T.DoubleSide}));
