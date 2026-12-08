@@ -1,13 +1,12 @@
-# Wheels Up · Holiday Face Studio
+# Wheels Up · Holiday in the Sky
 
-The iPhone-ready **Holiday Face Studio** for the Wheels Up holiday lobby screens.
+Live site: https://mrimagemakers.github.io/WheelsUpHolidayFlyer/
 
-- `masks/`: Santa, Rudolph and Frosty face masks, 5 frames and 5 holiday backgrounds. Take a photo, then download or share it.
-  - The camera works in iPhone/iPad Safari, Chrome and Android: HTTPS, the camera starts from a tap, and the video plays inline.
-  - Face tracking and background replacement use MediaPipe and run entirely on the device. Nothing is uploaded.
-  - If face tracking can't load, people can drag the mask into place by hand.
-- The site root redirects to the original Holiday in the Sky experience at https://wheels-up-holiday-in-the-sky.pengame.chatgpt.site/
+- **Holiday in the Sky** (`index.html`): the original Three.js holiday scene, with the Meshy jet, four crew figures, runway, trees, banner, snow, lights and music.
+  - **iPhone/iPad:** "Start AR" opens `assets/holiday-sky.usdz` in Apple AR Quick Look. iOS has no WebXR, so this is how AR works there. The USDZ is the same celebration, exported ahead of time (about 1.2 m across, placed on a floor or table).
+  - **Android:** the original WebXR AR, plus VR in headset browsers.
+- **Holiday Face Studio** (`masks/`): Santa, Rudolph and Frosty masks, 5 frames, 5 backgrounds, and photo download/share. Works in iPhone Safari.
 
-Face Studio: https://mrimagemakers.github.io/WheelsUpHolidayFlyer/masks/
+If the 3D scene changes, re-export `assets/holiday-sky.usdz` so iPhone AR matches.
 
-Libraries bundled in `vendor/`: MediaPipe Tasks Vision (Apache 2.0). Face and segmentation models load from Google's MediaPipe model storage.
+Credits: "Wheels Up at Sunset" Meshy model (CC BY 4.0); crew generated with Meshy. Music: Kevin MacLeod, CC BY 3.0; U.S. Army Chorus, public domain in the U.S. Libraries: Three.js (MIT), MediaPipe Tasks Vision (Apache 2.0).
